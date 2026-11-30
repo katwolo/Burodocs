@@ -42,7 +42,7 @@ Todas las transcripciones completas quedan también en **Transcripcions**.
 En la pestaña **Alumnes** pon nombre y apellidos, grupo (p. ej. `EAS1A`) y, si quieres, cómo los llamas («Marc G.»). Así la IA escribe bien los nombres. La pestaña **Capacitats** ya viene con c1.1–c7.3 de tu web; puedes editarla.
 
 ### 4. La app en el móvil (Android)
-1. Abre en Chrome: `https://<tu-usuario>.github.io/Burodocs/grabadora/` (con GitHub Pages activado), o cualquier hosting con HTTPS.
+1. Abre en Chrome: `https://katwolo.github.io/Burodocs/` (GitHub Pages).
 2. ⚙️ → pega la **URL** y el **TOKEN** → **Prova la connexió** → **Desa**.
 3. Menú de Chrome (⋮) → **Añadir a pantalla de inicio**. Ya la tienes como app.
 
