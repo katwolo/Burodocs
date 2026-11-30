@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gravadora EAS</title>
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0f1117; --surface:#181c27; --surface-2:#1f2433; --surface-3:#262c3d;
+  --border:#2b3142; --text:#e7eaf3; --muted:#8b93a7;
+  --accent:#4f8ef7; --accent-soft:rgba(79,142,247,.14); --accent-2:#7aa9ff; --on-accent:#fff;
+  --green:#3fb27f; --green-soft:rgba(63,178,127,.15); --amber:#e0a23c; --amber-soft:rgba(224,162,60,.15);
+  --red:#ef5b5b; --red-soft:rgba(239,91,91,.15); --violet:#a78bfa; --violet-soft:rgba(167,139,250,.15);
+  --header-bg:rgba(15,17,23,.85); --glow:rgba(79,142,247,.10);
+  --radius:14px; --radius-sm:9px;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; --sans:"DM Sans",system-ui,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f4f6fb; --surface:#fff; --surface-2:#eef1f7; --surface-3:#e4e9f2; --border:#d7dde8; --text:#1b2233; --muted:#5d6577;
+  --accent:#2f6fd6; --accent-soft:rgba(47,111,214,.12); --accent-2:#2f6fd6; --violet:#6d4fd6; --violet-soft:rgba(109,79,214,.11);
+  --header-bg:rgba(255,255,255,.88); --glow:rgba(79,142,247,.07); color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f4f6fb; --surface:#fff; --surface-2:#eef1f7; --surface-3:#e4e9f2; --border:#d7dde8; --text:#1b2233; --muted:#5d6577;
+  --accent:#2f6fd6; --accent-soft:rgba(47,111,214,.12); --accent-2:#2f6fd6; --violet:#6d4fd6; --violet-soft:rgba(109,79,214,.11);
+  --header-bg:rgba(255,255,255,.88); --glow:rgba(79,142,247,.07); color-scheme:light}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 85% -10%,var(--glow),transparent 60%);background-attachment:fixed}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+
+header.top{position:sticky;top:0;z-index:50;background:var(--header-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);padding:10px max(16px,env(safe-area-inset-left)) 10px max(16px,env(safe-area-inset-right));
+  padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand .dot{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#4f8ef7,#2f6fd6);display:grid;place-items:center;
+  color:#fff;box-shadow:0 6px 18px -4px var(--accent)}
+.brand h1{font-size:15px;margin:0;font-weight:700}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:500}
+.top .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.net{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:99px;background:var(--green-soft);color:var(--green)}
+.net.off{background:var(--amber-soft);color:var(--amber)}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center}
+
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card + .card{margin-top:14px}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-2);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 4px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+.modes button svg{width:20px;height:20px}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 2px 8px -3px rgba(0,0,0,.4)}
+.modes button[aria-pressed="true"] svg{color:var(--accent-2)}
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+
+.fields{display:grid;grid-template-columns:1fr 120px;gap:10px;margin-top:14px}
+.fields .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+input.t,textarea.t{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 11px;font-size:15px}
+textarea.t{resize:vertical;min-height:44px}
+
+.rec{display:flex;flex-direction:column;align-items:center;padding:22px 0 8px}
+.recbtn{width:132px;height:132px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff7a7a,#d93a3a);
+  box-shadow:0 14px 40px -10px rgba(217,58,58,.7), inset 0 -6px 14px rgba(0,0,0,.18);display:grid;place-items:center;color:#fff;
+  transition:transform .12s;position:relative;touch-action:manipulation}
+.recbtn:active{transform:scale(.96)}
+.recbtn svg{width:46px;height:46px}
+.recbtn.on{background:radial-gradient(circle at 35% 30%,#3a4258,#1f2433);box-shadow:0 0 0 0 rgba(239,91,91,.6);animation:pulse 1.6s infinite}
+.recbtn.on svg{color:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,91,91,.55)}70%{box-shadow:0 0 0 22px rgba(239,91,91,0)}100%{box-shadow:0 0 0 0 rgba(239,91,91,0)}}
+@media (prefers-reduced-motion: reduce){.recbtn.on{animation:none;box-shadow:0 0 0 6px rgba(239,91,91,.35)}}
+.timer{font-family:var(--mono);font-size:28px;font-weight:600;margin-top:16px;letter-spacing:.02em}
+.meter{width:200px;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .08s}
+.recstate{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.recactions{display:flex;gap:10px;margin-top:14px}
+
+.btn{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:16px;height:16px}
+
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.qhead h2{font-size:16px;margin:0}
+.qhead .sp{margin-left:auto;display:flex;gap:8px}
+.badge{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;background:var(--surface-3);color:var(--muted)}
+.empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
+
+.item{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-2)}
+.item + .item{margin-top:10px}
+.item .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-2)}
+.chip.memoria{background:var(--violet-soft);color:var(--violet)}
+.chip.reunio{background:var(--amber-soft);color:var(--amber)}
+.st{margin-left:auto;font-size:12px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
+.st.pendent{color:var(--amber)} .st.enviant{color:var(--accent-2)} .st.fet{color:var(--green)} .st.error{color:var(--red)}
+.item .ctx{font-size:14px;margin-top:6px;font-weight:600;overflow-wrap:anywhere}
+.item .meta{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.item .res{font-size:13.5px;margin-top:8px;padding:9px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--border);overflow-wrap:anywhere}
+.item .res.err{border-color:var(--red-soft);color:var(--red)}
+.item .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.item .acts .btn{padding:6px 10px;font-size:12.5px}
+audio{width:100%;margin-top:8px;height:36px}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);padding:0;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .dh{padding:16px 16px 0;display:flex;align-items:center}
+dialog .dh h2{font-size:17px;margin:0}
+dialog .db{padding:14px 16px;display:grid;gap:12px}
+dialog .df{padding:0 16px 16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.check{display:flex;gap:10px;align-items:center;font-size:14px}
+.check input{width:18px;height:18px}
+.note{font-size:12.5px;color:var(--muted)}
+.msg{font-size:13px;padding:8px 10px;border-radius:9px;background:var(--surface-2)}
+.msg.ok{color:var(--green)} .msg.bad{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--border);
+  padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+a{color:var(--accent-2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></div>
+    <div><h1>Gravadora EAS</h1><small>Veu → Google Sheets</small></div>
+  </div>
+  <div class="right">
+    <span id="net" class="net">en línia</span>
+    <a id="sheetLink" class="iconbtn" href="#" target="_blank" rel="noopener" title="Obre el Google Sheets" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+    </a>
+    <button id="cfgBtn" class="iconbtn" title="Configuració" aria-label="Configuració">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-label="Nova gravació">
+    <div class="modes" role="group" aria-label="Tipus de gravació">
+      <button data-mode="observacio" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Observació</button>
+      <button data-mode="memoria" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Memòria</button>
+      <button data-mode="reunio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Reunió</button>
+    </div>
+    <p class="hint" id="modeHint"></p>
+
+    <div class="fields">
+      <label class="f"><span id="sessioLabel">Sessió / activitat</span>
+        <input class="t" id="sessio" list="sessioList" autocomplete="off" placeholder="Ex.: Dirigim la sessió de jocs"></label>
+      <datalist id="sessioList"></datalist>
+      <label class="f">Grup classe
+        <input class="t" id="grup" autocomplete="off" placeholder="EAS1A"></label>
+      <label class="f full">Notes (opcional)
+        <textarea class="t" id="notes" rows="1" placeholder="Context extra per a la IA"></textarea></label>
+    </div>
+
+    <div class="rec">
+      <button id="recBtn" class="recbtn" aria-label="Comença a gravar">
+        <svg id="recIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+      </button>
+      <div class="timer" id="timer">00:00</div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <div class="recstate" id="recState">Toca per gravar. Es desa al mòbil encara que no hi hagi cobertura.</div>
+      <div class="recactions" id="recActions" hidden>
+        <button class="btn" id="pauseBtn">Pausa</button>
+        <button class="btn ghost" id="cancelBtn">Descarta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Gravacions">
+    <div class="qhead">
+      <h2>Gravacions</h2><span class="badge" id="qcount">0</span>
+      <div class="sp">
+        <button class="btn primary" id="sendAll" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Processa</button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="clearDone" hidden>Esborra els processats</button></div>
+  </section>
+</main>
+
+<dialog id="cfg">
+  <form method="dialog">
+    <div class="dh"><h2>Configuració</h2></div>
+    <div class="db">
+      <label class="f">URL de l'Apps Script (web app)
+        <input class="t mono" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" style="font-size:13px"></label>
+      <label class="f">Token
+        <input class="t mono" id="cfgToken" autocomplete="off" style="font-size:13px"></label>
+      <label class="check"><input type="checkbox" id="cfgAuto"> Envia automàticament quan hi hagi connexió</label>
+      <label class="check"><input type="checkbox" id="cfgKeep"> Conserva l'àudio al mòbil després de processar-lo</label>
+      <div id="cfgMsg" class="msg" hidden></div>
+      <p class="note">L'URL i el token surten en desplegar el teu Apps Script (vegeu LLEGEIX-ME). Es desen només en aquest dispositiu.</p>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="cfgTest">Prova la connexió</button>
+      <button type="submit" class="btn primary" id="cfgSave" value="save">Desa</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const MODES = {
+  observacio: { label:'Observació', sessio:'Sessió / activitat', ph:'Ex.: Dirigim la sessió de jocs',
+    hint:'Comenta alumnes i capacitats clau: «Marc, grup 2, dirigeix: molt bon lideratge, però l\'explicació massa llarga…»' },
+  memoria:    { label:'Memòria', sessio:'Sessió / activitat', ph:'Ex.: Quadre de competició',
+    hint:'En acabar: què ha funcionat, què milloraries, incidències, Pla B i propers passos.' },
+  reunio:     { label:'Reunió', sessio:'Tipus de reunió', ph:'Ex.: Equip docent / Tutoria Laia',
+    hint:'Grava la reunió o dicta\'n el resum. Es treuen temes, acords, responsables i terminis.' },
+};
+
+/* ---------- emmagatzematge segur ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('grav.'+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('grav.'+k, JSON.stringify(v)); }catch(e){} },
+};
+let memDB = new Map(); // reserva si IndexedDB no està disponible
+let dbp = null;
+function db(){
+  if (dbp) return dbp;
+  dbp = new Promise((res) => {
+    try{
+      const r = indexedDB.open('gravadora-eas', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('recs', { keyPath:'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+  return dbp;
+}
+async function tx(mode, fn){
+  const d = await db();
+  if (!d) return fn(null);
+  return new Promise((res, rej) => {
+    const t = d.transaction('recs', mode); const st = t.objectStore('recs');
+    let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+  });
+}
+const store = {
+  async all(){ const d = await db(); if(!d) return [...memDB.values()]; return (await tx('readonly', s => s.getAll())) || []; },
+  async put(rec){ const d = await db(); if(!d){ memDB.set(rec.id, rec); return; } await tx('readwrite', s => s.put(rec)); },
+  async del(id){ const d = await db(); if(!d){ memDB.delete(id); return; } await tx('readwrite', s => s.delete(id)); },
+  async get(id){ const d = await db(); if(!d) return memDB.get(id); return tx('readonly', s => s.get(id)); },
+};
+
+/* ---------- estat ---------- */
+let mode = LS.get('mode', 'observacio');
+const cfg = Object.assign({ url:'', token:'', auto:true, keep:false, sheetUrl:'' }, LS.get('cfg', {}));
+let busy = false;
+
+function toast(msg, ms=2800){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), ms); }
+const fmt = s => { s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return (h? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0'); };
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+/* ---------- modes i camps ---------- */
+function setMode(m){
+  mode = m; LS.set('mode', m);
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode===m)));
+  $('#modeHint').textContent = MODES[m].hint;
+  $('#sessioLabel').textContent = MODES[m].sessio;
+  $('#sessio').placeholder = MODES[m].ph;
+  $('#sessio').value = LS.get('sessio.'+m, '');
+  renderSessioList();
+}
+document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => { if(!rec) setMode(b.dataset.mode); }));
+$('#grup').value = LS.get('grup', '');
+$('#grup').addEventListener('change', e => LS.set('grup', e.target.value.trim()));
+$('#sessio').addEventListener('change', e => LS.set('sessio.'+mode, e.target.value.trim()));
+function renderSessioList(){
+  const recent = LS.get('recent.'+mode, []);
+  $('#sessioList').innerHTML = recent.map(s => '<option value="'+esc(s)+'">').join('');
+}
+function remember(m, s){ if(!s) return; const r = LS.get('recent.'+m, []).filter(x => x!==s); r.unshift(s); LS.set('recent.'+m, r.slice(0,12)); }
+
+/* ---------- gravació ---------- */
+let rec = null; // {mr, stream, chunks, start, elapsed, paused, ctx, raf, wake}
+function pickMime(){
+  const c = ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/webm','audio/mp4'];
+  for (const m of c) { try{ if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+async function startRec(){
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Aquest navegador no permet gravar. Fes servir Chrome.'); return; }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } }); }
+  catch(e){ toast('Cal permís per fer servir el micròfon.'); return; }
+  const mime = pickMime();
+  const mr = new MediaRecorder(stream, mime ? { mimeType:mime, audioBitsPerSecond:32000 } : undefined);
+  rec = { mr, stream, chunks:[], start:performance.now(), elapsed:0, paused:false, mode,
+          ctx:{ sessio:$('#sessio').value.trim(), grup:$('#grup').value.trim(), notes:$('#notes').value.trim() } };
+  mr.ondataavailable = e => { if (e.data && e.data.size) rec && rec.chunks.push(e.data); };
+  mr.start(1000);
+  // nivell del micròfon
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize); rec.ac = ac;
+    const loop = () => { if(!rec) return; an.getByteTimeDomainData(buf); let p=0; for(const v of buf){ p=Math.max(p, Math.abs(v-128)); }
+      $('#meter').style.width = Math.min(100, p/128*160)+'%'; rec.raf = requestAnimationFrame(loop); };
+    loop();
+  }catch(e){}
+  try{ if (navigator.wakeLock) rec.wake = await navigator.wakeLock.request('screen'); }catch(e){}
+  rec.tick = setInterval(updTimer, 250);
+  $('#recBtn').classList.add('on'); $('#recBtn').setAttribute('aria-label','Atura i desa');
+  $('#recIcon').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+  $('#recState').textContent = 'Gravant · ' + MODES[mode].label + '. Toca per aturar i desar.';
+  $('#recActions').hidden = false; $('#pauseBtn').textContent = 'Pausa';
+  if (navigator.vibrate) navigator.vibrate(40);
+}
+function elapsed(){ return rec ? rec.elapsed + (rec.paused ? 0 : (performance.now()-rec.start)/1000) : 0; }
+function updTimer(){ $('#timer').textContent = fmt(elapsed()); }
+function cleanupRec(){
+  if (!rec) return;
+  clearInterval(rec.tick); cancelAnimationFrame(rec.raf);
+  rec.stream.getTracks().forEach(t => t.stop());
+  try{ rec.ac && rec.ac.close(); }catch(e){}
+  try{ rec.wake && rec.wake.release(); }catch(e){}
+  rec = null;
+  $('#recBtn').classList.remove('on'); $('#recBtn').setAttribute('aria-label','Comença a gravar');
+  $('#recIcon').innerHTML = '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>';
+  $('#recActions').hidden = true; $('#meter').style.width = '0'; $('#timer').textContent = '00:00';
+  $('#recState').textContent = 'Toca per gravar. Es desa al mòbil encara que no hi hagi cobertura.';
+}
+async function stopRec(save=true){
+  if (!rec) return;
+  const r = rec; const dur = elapsed();
+  await new Promise(res => { r.mr.onstop = res; try{ r.mr.state!=='inactive' ? r.mr.stop() : res(); }catch(e){ res(); } });
+  cleanupRec();
+  if (navigator.vibrate) navigator.vibrate([30,40,30]);
+  if (!save) { toast('Gravació descartada'); return; }
+  if (dur < 1.5 || !r.chunks.length) { toast('Gravació massa curta'); return; }
+  const blob = new Blob(r.chunks, { type: (r.mr.mimeType || 'audio/webm') });
+  const item = { id:uid(), createdAt:new Date().toISOString(), mode:r.mode, context:r.ctx, duration:Math.round(dur),
+    mime:blob.type, blob, status:'pendent', result:null, error:'' };
+  remember(r.mode, r.ctx.sessio);
+  $('#notes').value = '';
+  try{ await store.put(item); }catch(e){ memDB.set(item.id, item); }
+  toast('Desat · ' + fmt(dur));
+  await render();
+  if (cfg.auto && navigator.onLine && cfg.url) processQueue();
+}
+$('#recBtn').addEventListener('click', () => rec ? stopRec(true) : startRec());
+$('#cancelBtn').addEventListener('click', () => { if (rec && confirm('Vols descartar aquesta gravació?')) stopRec(false); });
+$('#pauseBtn').addEventListener('click', () => {
+  if (!rec) return;
+  if (!rec.paused){ rec.mr.pause(); rec.elapsed += (performance.now()-rec.start)/1000; rec.paused = true; $('#pauseBtn').textContent='Continua'; $('#recState').textContent='En pausa'; }
+  else { rec.mr.resume(); rec.start = performance.now(); rec.paused = false; $('#pauseBtn').textContent='Pausa'; $('#recState').textContent='Gravant · '+MODES[rec.mode].label+'. Toca per aturar i desar.'; }
+});
+window.addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue=''; } });
+
+/* ---------- llista ---------- */
+const STATUS = { pendent:'Pendent', enviant:'Processant…', fet:'A Sheets ✓', error:'Error' };
+const urls = new Map();
+async function render(){
+  const items = (await store.all()).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const pend = items.filter(i => i.status==='pendent' || i.status==='error').length;
+  $('#qcount').textContent = items.length;
+  $('#sendAll').disabled = !pend || busy;
+  $('#sendAll').lastChild.textContent = pend ? 'Processa ('+pend+')' : 'Processa';
+  $('#clearDone').hidden = !items.some(i => i.status==='fet');
+  if (cfg.sheetUrl){ $('#sheetLink').href = cfg.sheetUrl; $('#sheetLink').hidden = false; }
+  if (!items.length){ $('#list').innerHTML = '<div class="empty">Encara no hi ha gravacions.</div>'; return; }
+  $('#list').innerHTML = items.map(i => {
+    const d = new Date(i.createdAt);
+    const when = d.toLocaleDateString('ca-ES',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
+    const title = [i.context.sessio, i.context.grup].filter(Boolean).join(' · ') || 'Sense títol';
+    let res = '';
+    if (i.status==='fet' && i.result){
+      const c = i.result.counts || {}; const parts = [];
+      if (c.observacions) parts.push(c.observacions+' observ.'); if (c.memories) parts.push('memòria');
+      if (c.reunions) parts.push('reunió'); if (c.acords) parts.push(c.acords+' acords');
+      res = '<div class="res">'+(parts.length?'<b>'+esc(parts.join(' · '))+'</b> — ':'')+esc(i.result.resum||'')+'</div>';
+    }
+    if (i.status==='error') res = '<div class="res err">'+esc(i.error)+'</div>';
+    const st = i.status==='enviant' ? '<span class="spin"></span>'+STATUS[i.status] : STATUS[i.status];
+    return '<div class="item" data-id="'+i.id+'">'+
+      '<div class="row1"><span class="chip '+i.mode+'">'+MODES[i.mode].label+'</span><span class="st '+i.status+'">'+st+'</span></div>'+
+      '<div class="ctx">'+esc(title)+'</div>'+
+      '<div class="meta">'+when+' · '+fmt(i.duration)+(i.context.notes?' · nota':'')+'</div>'+ res +
+      '<div class="acts">'+
+        (i.blob ? '<button class="btn" data-a="play">Escolta</button>' : '')+
+        (i.status==='pendent'||i.status==='error' ? '<button class="btn" data-a="send">Envia</button>' : '')+
+        (i.status!=='enviant' ? '<button class="btn ghost" data-a="del">Esborra</button>' : '')+
+      '</div><div class="player"></div></div>';
+  }).join('');
+}
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.item').dataset.id; const it = await store.get(id); if (!it) return;
+  if (b.dataset.a==='play'){
+    const p = b.closest('.item').querySelector('.player');
+    if (p.firstChild){ p.innerHTML=''; return; }
+    let u = urls.get(id); if (!u){ u = URL.createObjectURL(it.blob); urls.set(id,u); }
+    p.innerHTML = '<audio controls src="'+u+'"></audio>'; p.firstChild.play().catch(()=>{});
+  }
+  if (b.dataset.a==='send'){ processQueue(id); }
+  if (b.dataset.a==='del'){
+    if (it.status!=='fet' && !confirm('Aquesta gravació encara no s\'ha processat. Vols esborrar-la?')) return;
+    await store.del(id); render();
+  }
+});
+$('#clearDone').addEventListener('click', async () => {
+  for (const i of await store.all()) if (i.status==='fet') await store.del(i.id);
+  render();
+});
+
+/* ---------- enviament ---------- */
+const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+async function call(payload){
+  const r = await fetch(cfg.url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(payload), redirect:'follow' });
+  const t = await r.text();
+  try{ return JSON.parse(t); }catch(e){ throw new Error('Resposta inesperada del servidor. Revisa l\'URL i que la web app sigui accessible.'); }
+}
+async function processQueue(onlyId){
+  if (busy) return;
+  if (!cfg.url || !cfg.token){ openCfg(); toast('Primer configura l\'URL i el token'); return; }
+  if (!navigator.onLine){ toast('Sense connexió: s\'enviarà més tard'); return; }
+  busy = true;
+  try{
+    let items = (await store.all()).filter(i => i.status==='pendent' || i.status==='error' || (i.status==='enviant'));
+    if (onlyId) items = items.filter(i => i.id===onlyId);
+    items.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
+    let ok = 0;
+    for (const it of items){
+      it.status='enviant'; it.error=''; await store.put(it); await render();
+      try{
+        const res = await call({ token:cfg.token, id:it.id, mode:it.mode, mime:it.mime, context:it.context,
+          recordedAt:it.createdAt, duration:it.duration, audio: await toB64(it.blob) });
+        if (!res.ok) throw new Error(res.error || 'Error desconegut');
+        it.status='fet'; it.result={ resum:res.resum, counts:res.counts };
+        if (res.sheetUrl && res.sheetUrl!==cfg.sheetUrl){ cfg.sheetUrl=res.sheetUrl; LS.set('cfg', cfg); }
+        if (!cfg.keep) it.blob = null;
+        ok++;
+      }catch(err){
+        it.status='error'; it.error = navigator.onLine ? (err.message||String(err)) : 'Sense connexió. Es reintentarà.';
+      }
+      await store.put(it); await render();
+    }
+    if (ok) toast(ok===1 ? 'Afegit al Google Sheets ✓' : ok+' gravacions afegides al Google Sheets ✓');
+  } finally { busy = false; render(); }
+}
+$('#sendAll').addEventListener('click', () => processQueue());
+
+/* ---------- connexió ---------- */
+function updNet(){ const on = navigator.onLine; $('#net').textContent = on?'en línia':'sense xarxa'; $('#net').classList.toggle('off', !on);
+  if (on && cfg.auto && cfg.url) processQueue(); }
+window.addEventListener('online', updNet); window.addEventListener('offline', updNet);
+
+/* ---------- configuració ---------- */
+function openCfg(){
+  $('#cfgUrl').value = cfg.url; $('#cfgToken').value = cfg.token; $('#cfgAuto').checked = cfg.auto; $('#cfgKeep').checked = cfg.keep;
+  $('#cfgMsg').hidden = true; $('#cfg').showModal();
+}
+$('#cfgBtn').addEventListener('click', openCfg);
+function readCfg(){ cfg.url=$('#cfgUrl').value.trim(); cfg.token=$('#cfgToken').value.trim(); cfg.auto=$('#cfgAuto').checked; cfg.keep=$('#cfgKeep').checked; LS.set('cfg', cfg); }
+$('#cfgSave').addEventListener('click', () => { readCfg(); toast('Configuració desada'); render(); });
+$('#cfgTest').addEventListener('click', async () => {
+  readCfg(); const m = $('#cfgMsg'); m.hidden=false; m.className='msg'; m.textContent='Provant…';
+  try{
+    const r = await call({ token:cfg.token, action:'ping' });
+    if (!r.ok) throw new Error(r.error);
+    cfg.sheetUrl = r.sheetUrl; LS.set('cfg', cfg);
+    m.className='msg ok'; m.textContent = 'Connectat ✓ · model '+r.model+(r.hasKey?'':' · ⚠️ falta la clau de Gemini a l\'script');
+    render();
+  }catch(e){ m.className='msg bad'; m.textContent='No connecta: '+(e.message||e); }
+});
+
+/* ---------- inici ---------- */
+// Recupera elements que s'havien quedat "enviant" si es va tancar l'app
+(async () => {
+  for (const i of await store.all()) if (i.status==='enviant'){ i.status='pendent'; await store.put(i); }
+  setMode(MODES[mode] ? mode : 'observacio');
+  await render(); updNet();
+  if (!cfg.url) setTimeout(openCfg, 400);
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+})();
+</script>
+</body>
+</html>
