@@ -54,6 +54,7 @@ La primera vez se abre un **tutorial** de 1 minuto (se puede saltar y volver a v
 1. Elige modo, escribe la sesión y el grupo (se recuerdan).
 2. Abre el **Guió per parlar**: te dice qué decir y en qué orden en cada modo. Toca cada paso cuando lo hayas dicho; en Observació, «Següent alumne» lo reinicia para el siguiente. Incluye la chuleta de capacidades clave (c1.1–c7.3).
    Con **Edita** puedes cambiar los puntos, reordenarlos, marcarlos como opcionales, añadir los tuyos (p. ej. «Seguretat») y restaurar el original. Cada modo tiene su guion y se guarda en el móvil. La IA recibe tu guion: lo que digas de un punto propio va a la columna **Altres punts del guió** (requiere la versión nueva de `Code.gs`).
+   Con **Plantilles** guardas el guion actual con un nombre (p. ej. «Esports d'equip», «Lleure») y lo recuperas cuando quieras; también puedes reanombrar, duplicar, borrar y actualizar una plantilla con los cambios. Se sincronizan con la pestaña **Plantilles** del Sheet, así que las tienes en cualquier móvil.
 3. Botón rojo → hablas → botón otra vez para parar. La pantalla no se apaga mientras grabas.
 4. Si hay conexión, se procesa sola (~10-30 s). Si no, queda **Pendent** y se envía después.
 

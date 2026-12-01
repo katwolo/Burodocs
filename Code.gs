@@ -46,6 +46,11 @@ const SHEETS = {
     headers: ['Data', 'Hora', 'Mode', 'Sessió / activitat', 'Grup classe', 'Durada (s)', 'Transcripció', 'Resum', 'Àudio', 'ID àudio', 'Guió utilitzat'],
     widths: [90, 60, 100, 180, 90, 80, 500, 300, 120, 110, 260],
   },
+  plantilles: {
+    name: 'Plantilles',
+    headers: ['Mode', 'Nom', 'Punts del guió', 'Exemple', 'Actualitzada', 'Esborrada', 'ID', 'Dades (no editar)'],
+    widths: [100, 200, 420, 300, 130, 80, 110, 120],
+  },
   alumnes: {
     name: 'Alumnes',
     headers: ['Nom i cognoms', 'Grup classe', 'Àlies / com l\'anomenes'],
@@ -141,6 +146,9 @@ function doPost(e) {
     if (!req.token || req.token !== props.getProperty('TOKEN')) return json_({ ok: false, error: 'Token incorrecte' });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (req.action === 'tplSync') {
+      return json_({ ok: true, templates: syncTemplates_(ss, Array.isArray(req.templates) ? req.templates : []) });
+    }
     if (req.action === 'ping') {
       return json_({ ok: true, sheetUrl: ss.getUrl(), sheetName: ss.getName(), owner: Session.getEffectiveUser().getEmail(),
         model: getModel_(), hasKey: !!props.getProperty('GEMINI_API_KEY') });
@@ -469,6 +477,68 @@ function append_(ss, name, rows) {
     pestanya: name, fila: first, files: rows.length,
     url: ss.getUrl().replace(/\/edit.*$/, '') + '/edit#gid=' + sh.getSheetId() + '&range=A' + first,
   });
+}
+
+/* ============================================================
+ * PLANTILLES DE GUIÓ (sincronització amb la web app)
+ * ============================================================ */
+
+function ensureSheet_(ss, def) {
+  let sh = ss.getSheetByName(def.name);
+  if (sh) return sh;
+  sh = ss.insertSheet(def.name);
+  sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers])
+    .setFontWeight('bold').setBackground('#1f2433').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  def.widths.forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  return sh;
+}
+
+function cleanTemplate_(t) {
+  const MODES = { observacio: 1, memoria: 1, reunio: 1 };
+  if (!t || typeof t.id !== 'string' || !MODES[t.mode] || typeof t.name !== 'string' || !Array.isArray(t.steps)) return null;
+  const steps = t.steps.slice(0, 40).map(function (x) {
+    return [String(x && x[0] || '').slice(0, 120), String(x && x[1] || '').slice(0, 400), !!(x && x[2])];
+  });
+  if (!steps.length) return null;
+  return { id: t.id.slice(0, 64), mode: t.mode, name: t.name.trim().slice(0, 80) || 'Sense nom', steps: steps,
+    ex: String(t.ex || '').slice(0, 2000), updated: Number(t.updated) || 0, deleted: !!t.deleted };
+}
+
+/** Fusiona les plantilles del mòbil amb les del full: guanya el canvi més recent (també per esborrar). */
+function syncTemplates_(ss, incoming) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ensureSheet_(ss, SHEETS.plantilles);
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    const rows = n ? sh.getRange(2, 1, n, 8).getValues() : [];
+    const byId = {};
+    rows.forEach(function (r, i) {
+      let t = null;
+      try { t = cleanTemplate_(JSON.parse(r[7])); } catch (e) { t = null; }
+      if (t) byId[t.id] = { row: i + 2, t: t };
+    });
+    const label = { observacio: 'Observació', memoria: 'Memòria', reunio: 'Reunió' };
+    const toRow = function (t) {
+      return [label[t.mode], t.name,
+        t.steps.map(function (x, i) { return (i + 1) + '. ' + x[0] + (x[1] ? ' — ' + x[1] : '') + (x[2] ? ' (opcional)' : ''); }).join('\n'),
+        t.ex, new Date(t.updated || Date.now()), t.deleted ? 'Sí' : '', t.id, JSON.stringify(t)];
+    };
+    const appends = [];
+    incoming.forEach(function (raw) {
+      const t = cleanTemplate_(raw);
+      if (!t) return;
+      const cur = byId[t.id];
+      if (!cur) { appends.push(toRow(t)); byId[t.id] = { row: -1, t: t }; }
+      else if (t.updated > cur.t.updated) { sh.getRange(cur.row, 1, 1, 8).setValues([toRow(t)]); cur.t = t; }
+    });
+    if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, 8).setValues(appends);
+    sh.getRange('C:D').setWrap(true);
+    return Object.keys(byId).map(function (k) { return byId[k].t; });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Si el full es va crear amb una versió anterior, hi afegeix les columnes noves. */

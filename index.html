@@ -184,6 +184,22 @@ a{color:var(--accent-2)}
 .ib.del:hover{color:var(--red)}
 .ge-add{width:100%;margin-top:8px;border-style:dashed;background:transparent}
 .gintro q{color:var(--accent-2);quotes:none}
+/* plantilles */
+#tpl .db{max-height:70vh;overflow:auto}
+.tsave{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.tsave .row{display:flex;gap:8px}
+.tsave .row input{flex:1;min-width:0}
+.tsec{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.tlist{display:grid;gap:8px}
+.titem{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+.titem.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.titem .tn{font-weight:700;font-size:14.5px;overflow-wrap:anywhere}
+.titem .tm{font-size:12px;color:var(--muted);margin-top:2px}
+.titem .tp{font-size:12.5px;color:var(--muted);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.titem .ta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.titem .ta .btn{padding:6px 10px;font-size:12.5px}
+.titem .chip{margin-left:6px;vertical-align:2px}
+.tsync{font-size:12.5px;color:var(--muted);padding:8px 10px;border-radius:9px;background:var(--surface-2)}
 body.recording .fields, body.recording #modeHint{display:none}
 
 /* Tutorial */
@@ -281,6 +297,12 @@ body.recording .fields, body.recording #modeHint{display:none}
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="clearDone" hidden>Esborra els processats</button></div>
   </section>
 </main>
+
+<dialog id="tpl" aria-labelledby="tplTitle">
+  <div class="dh"><h2 id="tplTitle">Plantilles</h2></div>
+  <div class="db" id="tplBody"></div>
+  <div class="df"><button class="btn" id="tplClose">Tanca</button></div>
+</dialog>
 
 <dialog id="cfg">
   <form method="dialog">
@@ -460,15 +482,15 @@ const sayFmt = t => esc(t).replace(/«([^»]+)»/g,'<q>$1</q>');
 function guideData(m){
   const d = GUIDE[m], c = LS.get('guide.'+m, null);
   const custom = !!(c && Array.isArray(c.steps) && c.steps.length);
-  return { sub:d.sub, intro:d.intro, next:d.next, custom,
+  return { sub:d.sub, intro:d.intro, next:d.next, custom, tpl: custom && c.tpl ? c.tpl : null,
     steps: custom ? c.steps : d.steps.map(x => [x[0], x[1], !!x[2]]),
     ex: custom ? (c.ex || '') : null, exHtml: d.ex };
 }
-const guioText = m => guideData(m).steps.map((x,i) => (i+1)+'. '+x[0]+(x[1]?' — '+x[1]:'')+(x[2]?' (opcional)':'')).join('\n');
+const guioText = m => { const g = guideData(m); return (g.tpl ? 'Plantilla: '+g.tpl.name+(g.tpl.modified?' (modificada)':'')+'\n' : '') + g.steps.map((x,i) => (i+1)+'. '+x[0]+(x[1]?' — '+x[1]:'')+(x[2]?' (opcional)':'')).join('\n'); };
 function renderGuide(){
   if (gEdit) return renderGuideEdit();
   const g = guideData(mode);
-  $('#gsub').textContent = g.sub + (g.custom ? ' · personalitzat' : '');
+  $('#gsub').textContent = g.sub + (g.tpl ? ' · plantilla «'+g.tpl.name+'»'+(g.tpl.modified?' (modificada)':'') : g.custom ? ' · personalitzat' : '');
   $('#gbody').innerHTML =
     '<p class="gintro">'+g.intro+'</p>'+
     '<ol class="gsteps">'+g.steps.map((st,i) =>
@@ -478,7 +500,8 @@ function renderGuide(){
     '<div class="gfoot">'+
       (g.next ? '<span class="cnt">Alumne núm. <b>'+gCount+'</b></span><button class="btn primary" id="gNext">Següent alumne →</button>' : '<span class="cnt">'+gDone.size+' de '+g.steps.length+' punts</span>')+
       '<button class="btn ghost" id="gReset">Reinicia</button>'+
-      (rec ? '' : '<button class="btn ghost" id="gEditBtn" title="Edita el guió"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edita</button>')+
+      (rec ? '' : '<button class="btn ghost" id="gEditBtn" title="Edita el guió"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edita</button>'+
+        '<button class="btn ghost" id="gTplBtn" title="Plantilles de guió"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Plantilles</button>')+
     '</div>'+
     ((g.custom ? g.ex : g.exHtml) ? '<div class="gex">Exemple: '+(g.custom ? sayFmt(g.ex) : g.exHtml)+'</div>' : '')+
     (mode!=='reunio' ? '<details class="caps"><summary>Capacitats clau (codis)</summary><div class="capgrid">'+
@@ -522,7 +545,9 @@ function endEdit(save){
   if (save){
     const steps = gEdit.steps.map(x => [x[0].trim(), x[1].trim(), !!x[2]]).filter(x => x[0] || x[1]).map(x => [x[0] || 'Punt', x[1], x[2]]);
     if (!steps.length){ toast('El guió ha de tenir com a mínim un punt'); return; }
-    LS.set('guide.'+mode, { steps, ex: gEdit.ex.trim() });
+    const prev = LS.get('guide.'+mode, null);
+    const tpl = prev && prev.tpl ? { ...prev.tpl, modified: true } : null;
+    LS.set('guide.'+mode, { steps, ex: gEdit.ex.trim(), tpl });
     toast('Guió desat ✓');
   }
   gEdit = null; resetGuide(true);
@@ -552,6 +577,7 @@ $('#gbody').addEventListener('click', e => {
   if (st){ const i = +st.dataset.i; gDone.has(i) ? gDone.delete(i) : gDone.add(i); if (navigator.vibrate) navigator.vibrate(15); renderGuide(); return; }
   if (e.target.closest('#gNext')){ gCount++; resetGuide(false); toast('Alumne núm. '+gCount, 1200); return; }
   if (e.target.closest('#gEditBtn')){ startEdit(); return; }
+  if (e.target.closest('#gTplBtn')){ openTpl(); return; }
   if (e.target.closest('#gReset')){ resetGuide(true); }
 });
 $('#gbody').addEventListener('keydown', e => { if ((e.key===' '||e.key==='Enter') && e.target.classList.contains('gstep')){ e.preventDefault(); e.target.click(); } });
@@ -754,7 +780,8 @@ $('#sendAll').addEventListener('click', () => processQueue());
 
 /* ---------- connexió ---------- */
 function updNet(){ const on = navigator.onLine; $('#net').textContent = on?'en línia':'sense xarxa'; $('#net').classList.toggle('off', !on);
-  if (on && cfg.auto && cfg.url) processQueue(); }
+  if (on && cfg.auto && cfg.url) processQueue();
+  if (on) syncTpls(); }
 window.addEventListener('online', updNet); window.addEventListener('offline', updNet);
 
 /* ---------- configuració ---------- */
@@ -779,12 +806,126 @@ $('#cfgTest').addEventListener('click', async () => {
 });
 
 
+
+/* ---------- plantilles de guió ---------- */
+// Cada plantilla: {id, mode, name, steps, ex, updated, deleted}. Es desen al mòbil i se sincronitzen amb la pestanya «Plantilles».
+let tplSync = 'local'; // local | ok | old | off | err | busy
+const tplAll = () => LS.get('tpls', []);
+const tplLive = m => tplAll().filter(t => t.mode===m && !t.deleted).sort((a,b) => a.name.localeCompare(b.name, 'ca'));
+function tplPut(t){ const all = tplAll().filter(x => x.id!==t.id); all.push(t); LS.set('tpls', all); renderTpl(); syncTpls(); }
+const fmtD = ts => new Date(ts).toLocaleDateString('ca-ES',{day:'2-digit',month:'2-digit',year:'2-digit'});
+function unsavedChanges(){ const g = guideData(mode); return g.custom && (!g.tpl || g.tpl.modified || !tplLive(mode).some(t => t.id===g.tpl.id)); }
+function applyTpl(t){
+  LS.set('guide.'+mode, t ? { steps:t.steps, ex:t.ex||'', tpl:{ id:t.id, name:t.name, modified:false } } : null);
+  resetGuide(true); $('#tpl').close(); toast(t ? 'Fent servir «'+t.name+'»' : 'Fent servir el guió original');
+}
+function openTpl(){ if (rec) return; renderTpl(); $('#tpl').showModal(); syncTpls(); }
+function renderTpl(){
+  if (!$('#tpl').open && !$('#tplBody').innerHTML) { /* primer cop */ }
+  const g = guideData(mode), list = tplLive(mode), act = g.tpl && list.find(t => t.id===g.tpl.id);
+  $('#tplTitle').textContent = 'Plantilles · ' + MODES[mode].label;
+  const SYNC = {
+    ok:'☁️ Sincronitzades amb el teu Google Sheets (pestanya «Plantilles»). Les tindràs en qualsevol dispositiu.',
+    busy:'☁️ Sincronitzant…',
+    old:'📱 Desades només en aquest mòbil. Actualitza l\'Apps Script (Code.gs nou) per guardar-les també al Google Sheets.',
+    off:'📱 Sense connexió: desades al mòbil. Es sincronitzaran quan tornis a tenir xarxa.',
+    err:'📱 No s\'han pogut sincronitzar ara. Estan desades al mòbil i es tornarà a provar.',
+    local:'📱 Desades en aquest mòbil. Configura l\'Apps Script (⚙️) per sincronitzar-les amb el Google Sheets.',
+  };
+  const item = (t) => {
+    const on = act && act.id===t.id;
+    return '<div class="titem'+(on?' on':'')+'" data-id="'+t.id+'">'+
+      '<div class="tn">'+esc(t.name)+(on?'<span class="chip">En ús'+(g.tpl.modified?' · modificada':'')+'</span>':'')+'</div>'+
+      '<div class="tm">'+t.steps.length+' punts · actualitzada '+fmtD(t.updated)+'</div>'+
+      '<div class="tp">'+esc(t.steps.map(x => x[0]).join(' → '))+'</div>'+
+      '<div class="ta">'+
+        (on && !g.tpl.modified ? '' : '<button class="btn primary" data-a="use">Fes-la servir</button>')+
+        '<button class="btn" data-a="ren">Reanomena</button>'+
+        '<button class="btn ghost" data-a="dup">Duplica</button>'+
+        '<button class="btn ghost" data-a="del" style="color:var(--red)">Esborra</button>'+
+      '</div></div>';
+  };
+  $('#tplBody').innerHTML =
+    '<div class="tsave">'+
+      '<b style="font-size:14px">Desa el guió actual</b>'+
+      '<span class="note">'+g.steps.length+' punts: '+esc(g.steps.map(x => x[0]).join(' → '))+'</span>'+
+      (act && g.tpl.modified ? '<button class="btn primary" data-a="upd">Actualitza «'+esc(act.name)+'» amb els canvis</button>' : '')+
+      '<div class="row"><input class="t" id="tplName" maxlength="80" placeholder="Nom (p. ex. Esports d\'equip)" aria-label="Nom de la plantilla">'+
+      '<button class="btn'+(act && g.tpl.modified ? '' : ' primary')+'" data-a="save">Desa</button></div>'+
+    '</div>'+
+    '<div class="tsec">Les teves plantilles ('+list.length+')</div>'+
+    '<div class="tlist">'+
+      (list.length ? list.map(item).join('') : '<div class="empty" style="padding:10px">Encara no n\'has desat cap. Edita el guió i desa\'l aquí amb un nom.</div>')+
+      '<div class="titem'+(!g.custom?' on':'')+'"><div class="tn">Guió original'+(!g.custom?'<span class="chip">En ús</span>':'')+'</div>'+
+        '<div class="tm">El que ve per defecte</div>'+(g.custom ? '<div class="ta"><button class="btn" data-a="orig">Fes-lo servir</button></div>' : '')+'</div>'+
+    '</div>'+
+    '<div class="tsync">'+SYNC[tplSync]+'</div>';
+}
+$('#tplBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.closest('.titem') && b.closest('.titem').dataset.id;
+  const t = id && tplAll().find(x => x.id===id), g = guideData(mode), now = Date.now();
+  if (a==='save'){
+    const name = $('#tplName').value.trim();
+    if (!name){ $('#tplName').focus(); toast('Posa-li un nom a la plantilla'); return; }
+    const same = tplLive(mode).find(x => x.name.toLowerCase()===name.toLowerCase());
+    if (same && !confirm('Ja tens una plantilla «'+same.name+'». Vols substituir-la?')) return;
+    const nt = { id: same ? same.id : uid(), mode, name, steps:g.steps, ex:g.custom ? g.ex : g.exHtml.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'), updated:now, deleted:false };
+    tplPut(nt); LS.set('guide.'+mode, { steps:nt.steps, ex:nt.ex, tpl:{ id:nt.id, name:nt.name, modified:false } }); renderGuide(); renderTpl();
+    toast('Plantilla «'+name+'» desada ✓');
+  } else if (a==='upd'){
+    const cur = tplAll().find(x => x.id===g.tpl.id); if (!cur) return;
+    tplPut({ ...cur, steps:g.steps, ex:g.ex, updated:now });
+    LS.set('guide.'+mode, { steps:g.steps, ex:g.ex, tpl:{ ...g.tpl, modified:false } }); renderGuide(); renderTpl(); toast('Plantilla actualitzada ✓');
+  } else if (a==='use'){
+    if (unsavedChanges() && !confirm('El guió actual té canvis que no has desat com a plantilla. Vols substituir-lo igualment?')) return;
+    applyTpl(t);
+  } else if (a==='orig'){
+    if (unsavedChanges() && !confirm('El guió actual té canvis que no has desat com a plantilla. Vols tornar a l\'original igualment?')) return;
+    applyTpl(null);
+  } else if (a==='ren'){
+    const name = (prompt('Nou nom de la plantilla:', t.name) || '').trim(); if (!name || name===t.name) return;
+    tplPut({ ...t, name, updated:now });
+    if (g.tpl && g.tpl.id===t.id){ LS.set('guide.'+mode, { steps:g.steps, ex:g.ex, tpl:{ ...g.tpl, name } }); renderGuide(); }
+  } else if (a==='dup'){
+    tplPut({ ...t, id:uid(), name:t.name+' (còpia)', updated:now }); toast('Plantilla duplicada');
+  } else if (a==='del'){
+    if (!confirm('Vols esborrar la plantilla «'+t.name+'»? El guió que estàs fent servir no canvia.')) return;
+    tplPut({ ...t, deleted:true, updated:now });
+    if (g.tpl && g.tpl.id===t.id){ LS.set('guide.'+mode, { steps:g.steps, ex:g.ex, tpl:null }); renderGuide(); }
+    toast('Plantilla esborrada');
+  }
+});
+$('#tplBody').addEventListener('keydown', e => { if (e.key==='Enter' && e.target.id==='tplName'){ e.preventDefault(); $('#tplBody [data-a="save"]').click(); } });
+$('#tplClose').addEventListener('click', () => $('#tpl').close());
+let tplRunning = false, tplAgain = false;
+async function syncTpls(){
+  if (!cfg.url || !cfg.token){ tplSync = 'local'; return renderTplIfOpen(); }
+  if (!navigator.onLine){ tplSync = 'off'; return renderTplIfOpen(); }
+  if (tplRunning){ tplAgain = true; return; }
+  tplRunning = true; if (tplSync!=='ok') { tplSync = 'busy'; renderTplIfOpen(); }
+  try{
+    const sent = tplAll();
+    const r = await call({ token:cfg.token, action:'tplSync', templates:sent });
+    if (r.ok && Array.isArray(r.templates)){
+      // conserva canvis fets mentre s'enviava
+      const byId = new Map(r.templates.map(t => [t.id, t]));
+      for (const t of tplAll()){ const s2 = byId.get(t.id); if (!s2 || t.updated > s2.updated) byId.set(t.id, t); }
+      LS.set('tpls', [...byId.values()]); tplSync = 'ok';
+      const g = guideData(mode);
+      if (g.tpl && !tplLive(mode).some(t => t.id===g.tpl.id)) { LS.set('guide.'+mode, { steps:g.steps, ex:g.ex, tpl:null }); renderGuide(); }
+    } else tplSync = 'old';
+  }catch(e){ tplSync = 'err'; }
+  finally{ tplRunning = false; renderTplIfOpen(); if (tplAgain){ tplAgain = false; syncTpls(); } }
+}
+function renderTplIfOpen(){ if ($('#tpl').open) renderTpl(); }
+
 /* ---------- tutorial ---------- */
 const TOUR = [
   { t:'Benvingut/da a la Gravadora EAS', x:'Parles, i les teves observacions, memòries i reunions apareixen <b>ordenades al Google Sheets</b>. Et faig un recorregut ràpid (1 minut).' },
   { el:'.modes', t:'1 · Tria què vols gravar', x:'<b>Observació</b>: comentaris d\'alumnes durant la sessió. <b>Memòria</b>: valoració en acabar. <b>Reunió</b>: equip docent, tutories, famílies.' },
   { el:'.fields', t:'2 · Posa el context', x:'Escriu la <b>sessió</b> i el <b>grup</b> (p. ex. EAS1A). Es recorden per a la propera vegada, i el grup ajuda la IA a reconèixer els noms dels alumnes.' },
-  { el:'#guide', t:'3 · Segueix el guió', x:'Aquí tens <b>què dir i en quin ordre</b> perquè no se t\'escapi res. Toca cada pas quan l\'hagis dit. A Observació, prem <b>«Següent alumne»</b> per tornar a començar. Amb <b>Edita</b> l\'adaptes a la teva manera de treballar.', open:true },
+  { el:'#guide', t:'3 · Segueix el guió', x:'Aquí tens <b>què dir i en quin ordre</b> perquè no se t\'escapi res. Toca cada pas quan l\'hagis dit. A Observació, prem <b>«Següent alumne»</b> per tornar a començar. Amb <b>Edita</b> l\'adaptes a la teva manera de treballar i amb <b>Plantilles</b> en guardes diferents versions (p. ex. una per a cada mòdul).', open:true },
   { el:'.rec', t:'4 · Grava', x:'Toca el botó vermell per començar i torna a tocar-lo per acabar. Pots fer <b>pausa</b> o <b>descartar</b>. La pantalla no s\'apaga mentre graves.' },
   { el:'#list', t:'5 · Les teves gravacions', x:'Es desen al mòbil <b>encara que no hi hagi cobertura</b>. Passen de <b>Pendent</b> a <b>A Sheets ✓</b> soles quan hi ha connexió. Si alguna falla, prem <b>Processa</b>.', alt:'#sendAll' },
   { el:'.top .right', t:'6 · El resultat', x:'Cada gravació mostra <b>📍 la pestanya i la fila</b> on s\'ha escrit. El botó de la <b>taula</b> obre el Google Sheets i <b>⚙️</b> és la configuració.' },
