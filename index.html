@@ -406,7 +406,12 @@ async function render(){
       const c = i.result.counts || {}; const parts = [];
       if (c.observacions) parts.push(c.observacions+' observ.'); if (c.memories) parts.push('memòria');
       if (c.reunions) parts.push('reunió'); if (c.acords) parts.push(c.acords+' acords');
-      res = '<div class="res">'+(parts.length?'<b>'+esc(parts.join(' · '))+'</b> — ':'')+esc(i.result.resum||'')+'</div>';
+      const esc2 = (i.result.counts && i.result.counts.escrit) || [];
+      const links = esc2.length
+        ? esc2.map(w => '<a href="'+esc(w.url)+'" target="_blank" rel="noopener">'+esc(w.pestanya)+' · fila '+w.fila+(w.files>1?'–'+(w.fila+w.files-1):'')+'</a>').join(' · ')
+        : (i.result.sheetUrl ? '<a href="'+esc(i.result.sheetUrl)+'" target="_blank" rel="noopener">Obre el full</a>' : '');
+      res = '<div class="res">'+(i.result.duplicate?'<b>Ja s\'havia enviat abans</b> — ':'')+(parts.length?'<b>'+esc(parts.join(' · '))+'</b> — ':'')+esc(i.result.resum||'')+
+        (links?'<div style="margin-top:6px;font-size:12.5px">📍 '+links+'</div>':'')+'</div>';
     }
     if (i.status==='error') res = '<div class="res err">'+esc(i.error)+'</div>';
     const st = i.status==='enviant' ? '<span class="spin"></span>'+STATUS[i.status] : STATUS[i.status];
@@ -476,7 +481,8 @@ async function processQueue(onlyId){
         const res = await call({ token:cfg.token, id:it.id, mode:it.mode, mime:it.mime, context:it.context,
           recordedAt:it.createdAt, duration:it.duration, audio: await toB64(it.blob) });
         if (!res.ok) throw new Error(res.error || 'Error desconegut');
-        it.status='fet'; it.result={ resum:res.resum, counts:res.counts };
+        if (!res.duplicate && !(res.counts && (res.app==='gravadora-eas' || 'observacions' in res.counts))) throw new Error('Aquesta URL respon, però no és l\'Apps Script de la Gravadora (potser és el d\'una altra app teva). Revisa l\'URL a ⚙️.');
+        it.status='fet'; it.result={ resum:res.resum, counts:res.counts, duplicate:!!res.duplicate, sheetUrl:res.sheetUrl };
         if (res.sheetUrl && res.sheetUrl!==cfg.sheetUrl){ cfg.sheetUrl=res.sheetUrl; LS.set('cfg', cfg); }
         if (!cfg.keep) it.blob = null;
         ok++;
@@ -508,8 +514,10 @@ $('#cfgTest').addEventListener('click', async () => {
   try{
     const r = await call({ token:cfg.token, action:'ping' });
     if (!r.ok) throw new Error(r.error);
+    if (!r.model || !r.sheetUrl) throw new Error('Aquesta URL respon, però no és l\'Apps Script de la Gravadora (potser és el d\'una altra app teva). Revisa l\'URL a ⚙️.');
     cfg.sheetUrl = r.sheetUrl; LS.set('cfg', cfg);
-    m.className='msg ok'; m.textContent = 'Connectat ✓ · model '+r.model+(r.hasKey?'':' · ⚠️ falta la clau de Gemini a l\'script');
+    m.className='msg ok'; m.innerHTML = 'Connectat ✓'+(r.sheetName?' al full <a href="'+esc(r.sheetUrl)+'" target="_blank" rel="noopener"><b>'+esc(r.sheetName)+'</b></a>':' (<a href="'+esc(r.sheetUrl)+'" target="_blank" rel="noopener">obre el full</a>)')+
+      (r.owner?' · compte '+esc(r.owner):'')+' · model '+esc(r.model)+(r.hasKey?'':' · ⚠️ falta la clau de Gemini a l\'script');
     render();
   }catch(e){ m.className='msg bad'; m.textContent='No connecta: '+(e.message||e); }
 });

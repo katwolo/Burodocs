@@ -142,7 +142,8 @@ function doPost(e) {
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (req.action === 'ping') {
-      return json_({ ok: true, sheetUrl: ss.getUrl(), model: getModel_(), hasKey: !!props.getProperty('GEMINI_API_KEY') });
+      return json_({ ok: true, sheetUrl: ss.getUrl(), sheetName: ss.getName(), owner: Session.getEffectiveUser().getEmail(),
+        model: getModel_(), hasKey: !!props.getProperty('GEMINI_API_KEY') });
     }
     if (!req.id || !req.audio || !req.mode) return json_({ ok: false, error: 'Petició incompleta' });
 
@@ -176,6 +177,7 @@ function doPost(e) {
 }
 
 function json_(obj) {
+  obj.app = 'gravadora-eas'; obj.version = 2;
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -404,6 +406,7 @@ function writeResult_(ss, req, d, when, audioLink) {
   const hora = Utilities.formatDate(when, tz_(), 'HH:mm');
   const id = req.id;
   const counts = { observacions: 0, memories: 0, reunions: 0, acords: 0 };
+  WRITTEN = [];
   const origen = { observacio: 'Observació', memoria: 'Memòria', reunio: 'Reunió' }[req.mode] || req.mode;
 
   const obs = (d.observacions || []).filter(function (o) { return o && (o.observacio || o.alumne); });
@@ -441,13 +444,23 @@ function writeResult_(ss, req, d, when, audioLink) {
 
   append_(ss, SHEETS.transcripcions.name, [[date, hora, origen, ctx.sessio || '', ctx.grup || '',
     req.duration || '', d.transcripcio || '', d.resum || '', audioLink, id]]);
+  counts.escrit = WRITTEN;
   return counts;
 }
+
+// Registre de què s'ha escrit i on (es retorna a la web app com a prova)
+let WRITTEN = [];
 
 function append_(ss, name, rows) {
   let sh = ss.getSheetByName(name);
   if (!sh) { setup(); sh = ss.getSheetByName(name); }
-  sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  const first = sh.getLastRow() + 1;
+  sh.getRange(first, 1, rows.length, rows[0].length).setValues(rows);
+  SpreadsheetApp.flush();
+  WRITTEN.push({
+    pestanya: name, fila: first, files: rows.length,
+    url: ss.getUrl().replace(/\/edit.*$/, '') + '/edit#gid=' + sh.getSheetId() + '&range=A' + first,
+  });
 }
 
 function tz_() {
