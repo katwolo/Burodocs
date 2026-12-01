@@ -194,10 +194,11 @@ a{color:var(--accent-2)}
     <div class="qhead">
       <h2>Gravacions</h2><span class="badge" id="qcount">0</span>
       <div class="sp">
-        <button class="btn primary" id="sendAll" disabled>
+        <button class="btn primary" id="sendAll">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Processa</button>
       </div>
     </div>
+    <div id="qinfo" class="msg" style="margin-bottom:10px" hidden></div>
     <div id="list"></div>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="clearDone" hidden>Esborra els processats</button></div>
   </section>
@@ -387,8 +388,12 @@ async function render(){
   const items = (await store.all()).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
   const pend = items.filter(i => i.status==='pendent' || i.status==='error').length;
   $('#qcount').textContent = items.length;
-  $('#sendAll').disabled = !pend || busy;
-  $('#sendAll').lastChild.textContent = pend ? 'Processa ('+pend+')' : 'Processa';
+  $('#sendAll').disabled = busy;
+  $('#sendAll').lastChild.textContent = busy ? 'Processant…' : pend ? 'Processa ('+pend+')' : 'Processa';
+  const info = $('#qinfo');
+  if (!cfg.url || !cfg.token){ info.hidden=false; info.className='msg bad'; info.innerHTML='⚠️ Falta configurar l\'URL i el token de l\'Apps Script (botó ⚙️ de dalt). Sense això no es pot enviar res.'; }
+  else if (!navigator.onLine && pend){ info.hidden=false; info.className='msg'; info.textContent='Sense connexió: '+pend+' gravació(ns) esperant. S\'enviaran quan tornis a tenir xarxa.'; }
+  else info.hidden = true;
   $('#clearDone').hidden = !items.some(i => i.status==='fet');
   if (cfg.sheetUrl){ $('#sheetLink').href = cfg.sheetUrl; $('#sheetLink').hidden = false; }
   if (!items.length){ $('#list').innerHTML = '<div class="empty">Encara no hi ha gravacions.</div>'; return; }
@@ -439,13 +444,25 @@ $('#clearDone').addEventListener('click', async () => {
 /* ---------- enviament ---------- */
 const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
 async function call(payload){
-  const r = await fetch(cfg.url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(payload), redirect:'follow' });
-  const t = await r.text();
+  const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 7*60*1000);
+  let r, t;
+  try{
+    r = await fetch(cfg.url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(payload), redirect:'follow', signal:ac.signal });
+    t = await r.text();
+  }catch(e){
+    throw new Error(e.name==='AbortError' ? 'El servidor ha trigat massa. Torna-ho a provar.' : 'No s\'ha pogut connectar amb l\'Apps Script. Revisa l\'URL (ha d\'acabar en /exec) i que l\'accés sigui «Qualsevol usuari».');
+  }finally{ clearTimeout(timer); }
   try{ return JSON.parse(t); }catch(e){ throw new Error('Resposta inesperada del servidor. Revisa l\'URL i que la web app sigui accessible.'); }
 }
 async function processQueue(onlyId){
   if (busy) return;
   if (!cfg.url || !cfg.token){ openCfg(); toast('Primer configura l\'URL i el token'); return; }
+  const all = await store.all();
+  const pendents = all.filter(i => i.status==='pendent' || i.status==='error' || i.status==='enviant');
+  if (!onlyId && !pendents.length){
+    toast(all.length ? 'No hi ha res pendent: totes les gravacions ja són al Google Sheets ✓' : 'Encara no hi ha cap gravació. Toca el botó vermell per gravar.', 4000);
+    return;
+  }
   if (!navigator.onLine){ toast('Sense connexió: s\'enviarà més tard'); return; }
   busy = true;
   try{

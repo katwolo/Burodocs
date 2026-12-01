@@ -1,5 +1,5 @@
 // Service worker: permet obrir la Gravadora EAS sense connexió.
-const CACHE = 'gravadora-eas-v1';
+const CACHE = 'gravadora-eas-v2';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
