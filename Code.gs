@@ -22,19 +22,19 @@ const SHEETS = {
   observacions: {
     name: 'Observacions',
     headers: ['Data', 'Hora', 'Sessió / activitat', 'Grup classe', 'Alumne', 'Grup treball', 'Rol',
-      'Codi CC', 'Capacitat', 'Tipus', 'Nivell (1-4)', 'Observació', 'Acció proposada', 'Origen', 'ID àudio'],
-    widths: [90, 60, 180, 90, 150, 90, 100, 70, 150, 100, 80, 380, 260, 90, 110],
+      'Codi CC', 'Capacitat', 'Tipus', 'Nivell (1-4)', 'Observació', 'Acció proposada', 'Origen', 'ID àudio', 'Altres punts del guió'],
+    widths: [90, 60, 180, 90, 150, 90, 100, 70, 150, 100, 80, 380, 260, 90, 110, 260],
   },
   memories: {
     name: 'Memòries',
     headers: ['Data', 'Hora', 'Sessió / activitat', 'Grup classe', 'Resum', 'Què ha funcionat', 'Què cal millorar',
-      'Incidències', 'Pla B', 'Propers passos', 'ID àudio'],
-    widths: [90, 60, 180, 90, 320, 260, 260, 220, 200, 240, 110],
+      'Incidències', 'Pla B', 'Propers passos', 'ID àudio', 'Altres punts del guió'],
+    widths: [90, 60, 180, 90, 320, 260, 260, 220, 200, 240, 110, 260],
   },
   reunions: {
     name: 'Reunions',
-    headers: ['Data', 'Hora', 'Tipus', 'Assistents', 'Resum', 'Temes', 'Acords', 'Seguiment', 'ID àudio'],
-    widths: [90, 60, 140, 200, 320, 260, 320, 240, 110],
+    headers: ['Data', 'Hora', 'Tipus', 'Assistents', 'Resum', 'Temes', 'Acords', 'Seguiment', 'ID àudio', 'Altres punts del guió'],
+    widths: [90, 60, 140, 200, 320, 260, 320, 240, 110, 260],
   },
   acords: {
     name: 'Acords',
@@ -43,8 +43,8 @@ const SHEETS = {
   },
   transcripcions: {
     name: 'Transcripcions',
-    headers: ['Data', 'Hora', 'Mode', 'Sessió / activitat', 'Grup classe', 'Durada (s)', 'Transcripció', 'Resum', 'Àudio', 'ID àudio'],
-    widths: [90, 60, 100, 180, 90, 80, 500, 300, 120, 110],
+    headers: ['Data', 'Hora', 'Mode', 'Sessió / activitat', 'Grup classe', 'Durada (s)', 'Transcripció', 'Resum', 'Àudio', 'ID àudio', 'Guió utilitzat'],
+    widths: [90, 60, 100, 180, 90, 80, 500, 300, 120, 110, 260],
   },
   alumnes: {
     name: 'Alumnes',
@@ -240,6 +240,9 @@ function buildPrompt_(mode, ctx, when, capacitats, alumnesTxt) {
     ctx.grup ? '- Grup classe: ' + ctx.grup : '',
     ctx.notes ? '- Notes del professor: ' + ctx.notes : '',
     '',
+    ctx.guio ? 'El professor ha parlat seguint aquest guió (punts en ordre; poden estar personalitzats):\n' + ctx.guio +
+      '\nFes servir el guió per interpretar l\'àudio. Si diu informació d\'un punt del guió que no encaixa en cap camp de l\'esquema, ' +
+      'posa-la a "altres" amb el nom del punt (a les observacions, al camp "altres" de l\'alumne corresponent).\n' : '',
     alumnesTxt ? 'Llista d\'alumnes (fes servir aquesta grafia exacta quan reconeguis un nom):\n' + alumnesTxt : '',
   ];
 
@@ -276,6 +279,7 @@ function buildPrompt_(mode, ctx, when, capacitats, alumnesTxt) {
 
 function schemaFor_(mode) {
   const S = { type: 'STRING' };
+  const altres = { type: 'ARRAY', items: { type: 'OBJECT', properties: { punt: S, contingut: S }, required: ['punt', 'contingut'] } };
   const obs = {
     type: 'ARRAY',
     items: {
@@ -285,6 +289,7 @@ function schemaFor_(mode) {
         tipus: { type: 'STRING', enum: ['fortalesa', 'a millorar', 'incidència'] },
         nivell: { type: 'INTEGER', nullable: true },
         observacio: S, accio: S,
+        altres: { type: 'STRING', description: 'Punts del guió personalitzat que no encaixen en altres camps, format "Punt: contingut"' },
       },
       required: ['alumne', 'codi_cc', 'tipus', 'observacio'],
     },
@@ -296,7 +301,7 @@ function schemaFor_(mode) {
     return {
       type: 'OBJECT',
       properties: {
-        transcripcio: S, resum: S, ha_funcionat: S, a_millorar: S, incidencies: S, pla_b: S, propers_passos: S, observacions: obs,
+        transcripcio: S, resum: S, ha_funcionat: S, a_millorar: S, incidencies: S, pla_b: S, propers_passos: S, observacions: obs, altres: altres,
       },
       required: ['transcripcio', 'resum'],
     };
@@ -307,7 +312,7 @@ function schemaFor_(mode) {
       transcripcio: S, resum: S, tipus: S, assistents: S,
       temes: { type: 'ARRAY', items: S },
       acords: { type: 'ARRAY', items: { type: 'OBJECT', properties: { acord: S, responsable: S, termini: S }, required: ['acord'] } },
-      seguiment: S,
+      seguiment: S, altres: altres,
     },
     required: ['transcripcio', 'resum'],
   };
@@ -407,13 +412,15 @@ function writeResult_(ss, req, d, when, audioLink) {
   const id = req.id;
   const counts = { observacions: 0, memories: 0, reunions: 0, acords: 0 };
   WRITTEN = [];
+  const altresTxt = (d.altres || []).filter(function (a) { return a && a.contingut; })
+    .map(function (a) { return '• ' + (a.punt || 'Altres') + ': ' + a.contingut; }).join('\n');
   const origen = { observacio: 'Observació', memoria: 'Memòria', reunio: 'Reunió' }[req.mode] || req.mode;
 
   const obs = (d.observacions || []).filter(function (o) { return o && (o.observacio || o.alumne); });
   if (obs.length) {
     const rows = obs.map(function (o) {
       return [date, hora, ctx.sessio || '', ctx.grup || '', o.alumne || '', o.grup_treball || '', o.rol || '',
-        o.codi_cc || '', o.capacitat || '', o.tipus || '', o.nivell == null ? '' : o.nivell, o.observacio || '', o.accio || '', origen, id];
+        o.codi_cc || '', o.capacitat || '', o.tipus || '', o.nivell == null ? '' : o.nivell, o.observacio || '', o.accio || '', origen, id, o.altres || ''];
     });
     append_(ss, SHEETS.observacions.name, rows);
     counts.observacions = rows.length;
@@ -421,7 +428,7 @@ function writeResult_(ss, req, d, when, audioLink) {
 
   if (req.mode === 'memoria') {
     append_(ss, SHEETS.memories.name, [[date, hora, ctx.sessio || '', ctx.grup || '', d.resum || '', d.ha_funcionat || '',
-      d.a_millorar || '', d.incidencies || '', d.pla_b || '', d.propers_passos || '', id]]);
+      d.a_millorar || '', d.incidencies || '', d.pla_b || '', d.propers_passos || '', id, altresTxt]]);
     counts.memories = 1;
   }
 
@@ -432,7 +439,7 @@ function writeResult_(ss, req, d, when, audioLink) {
     }).join('\n');
     const tipus = d.tipus || ctx.sessio || 'Reunió';
     append_(ss, SHEETS.reunions.name, [[date, hora, tipus, d.assistents || '', d.resum || '',
-      (d.temes || []).map(function (t) { return '• ' + t; }).join('\n'), acordsTxt, d.seguiment || '', id]]);
+      (d.temes || []).map(function (t) { return '• ' + t; }).join('\n'), acordsTxt, d.seguiment || '', id, altresTxt]]);
     counts.reunions = 1;
     if (acords.length) {
       append_(ss, SHEETS.acords.name, acords.map(function (a) {
@@ -443,7 +450,7 @@ function writeResult_(ss, req, d, when, audioLink) {
   }
 
   append_(ss, SHEETS.transcripcions.name, [[date, hora, origen, ctx.sessio || '', ctx.grup || '',
-    req.duration || '', d.transcripcio || '', d.resum || '', audioLink, id]]);
+    req.duration || '', d.transcripcio || '', d.resum || '', audioLink, id, ctx.guio || '']]);
   counts.escrit = WRITTEN;
   return counts;
 }
@@ -454,6 +461,7 @@ let WRITTEN = [];
 function append_(ss, name, rows) {
   let sh = ss.getSheetByName(name);
   if (!sh) { setup(); sh = ss.getSheetByName(name); }
+  ensureHeaders_(sh, name);
   const first = sh.getLastRow() + 1;
   sh.getRange(first, 1, rows.length, rows[0].length).setValues(rows);
   SpreadsheetApp.flush();
@@ -461,6 +469,21 @@ function append_(ss, name, rows) {
     pestanya: name, fila: first, files: rows.length,
     url: ss.getUrl().replace(/\/edit.*$/, '') + '/edit#gid=' + sh.getSheetId() + '&range=A' + first,
   });
+}
+
+/** Si el full es va crear amb una versió anterior, hi afegeix les columnes noves. */
+function ensureHeaders_(sh, name) {
+  const def = Object.keys(SHEETS).map(function (k) { return SHEETS[k]; }).filter(function (x) { return x.name === name; })[0];
+  if (!def) return;
+  const have = Math.max(sh.getLastColumn(), 1);
+  if (have >= def.headers.length) return;
+  const current = sh.getRange(1, 1, 1, have).getValues()[0];
+  if (current[0] !== def.headers[0]) return; // no és un full nostre: no el toquem
+  if (sh.getMaxColumns() < def.headers.length) sh.insertColumnsAfter(sh.getMaxColumns(), def.headers.length - sh.getMaxColumns());
+  const extra = def.headers.slice(have);
+  sh.getRange(1, have + 1, 1, extra.length).setValues([extra])
+    .setFontWeight('bold').setBackground('#1f2433').setFontColor('#ffffff');
+  extra.forEach(function (_, i) { sh.setColumnWidth(have + 1 + i, def.widths[have + i] || 200); sh.getRange(1, have + 1 + i, sh.getMaxRows(), 1).setWrap(true); });
 }
 
 function tz_() {
