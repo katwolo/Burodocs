@@ -135,6 +135,56 @@ dialog .df{padding:0 16px 16px;display:flex;gap:8px;justify-content:flex-end;fle
   padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100vw - 32px);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 a{color:var(--accent-2)}
+/* Guió */
+.guide{margin-top:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.guide>summary{list-style:none;cursor:pointer;padding:11px 13px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+.guide>summary::-webkit-details-marker{display:none}
+.guide>summary .gi{width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent-2);display:grid;place-items:center;flex:none}
+.guide>summary .gsub{font-weight:500;color:var(--muted);font-size:12.5px}
+.guide>summary .chev{margin-left:auto;transition:transform .15s;color:var(--muted)}
+.guide[open]>summary .chev{transform:rotate(180deg)}
+.gbody{padding:0 13px 13px}
+.gintro{font-size:13px;color:var(--muted);margin:0 0 8px}
+.gsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gstep{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer;user-select:none;transition:.12s}
+.gstep .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;background:var(--surface-3);color:var(--muted)}
+.gstep b{display:block;font-size:14px}
+.gstep .say{display:block;font-size:12.5px;color:var(--muted)}
+.gstep .say q{color:var(--accent-2);font-style:normal;quotes:"«" "»"}
+.gstep .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);padding:0 6px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.gstep.done{opacity:.55;border-color:var(--green-soft)}
+.gstep.done .n{background:var(--green);color:#fff}
+.gstep.done b{text-decoration:line-through}
+.gfoot{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.gfoot .cnt{font-size:12.5px;color:var(--muted);margin-right:auto}
+.gex{margin-top:10px;font-size:12.5px;padding:9px 10px;border-radius:9px;border-left:3px solid var(--accent);background:var(--surface);color:var(--muted)}
+.gex b{color:var(--text)}
+.caps{margin-top:10px}
+.caps>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent-2);padding:4px 0}
+.capgrid{display:grid;gap:8px;margin-top:6px}
+.capg{font-size:12px}
+.capg h4{margin:0 0 4px;font-size:12px;display:flex;gap:6px;align-items:center}
+.capg h4 i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.capg .cl{display:flex;flex-wrap:wrap;gap:4px}
+.capg .cl span{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:2px 7px}
+.capg .cl code{font-family:var(--mono);color:var(--muted);font-size:11px;margin-right:4px}
+body.recording .fields, body.recording #modeHint{display:none}
+
+/* Tutorial */
+.tour{position:fixed;inset:0;z-index:200}
+.tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(5,8,15,.72);transition:all .25s ease;pointer-events:none;outline:2px solid var(--accent)}
+.tour .spot.none{width:0!important;height:0!important;left:50%!important;top:40%!important;outline:none}
+.tour .tcard{position:fixed;left:16px;right:16px;max-width:440px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);transition:top .25s ease}
+.tcard .tstep{font-family:var(--mono);font-size:11px;color:var(--accent-2)}
+.tcard h3{margin:4px 0 6px;font-size:17px}
+.tcard p{margin:0;font-size:14px;color:var(--muted)}
+.tcard p b{color:var(--text)}
+.tcard .tdots{display:flex;gap:5px;margin-top:14px}
+.tcard .tdots i{width:7px;height:7px;border-radius:99px;background:var(--surface-3)}
+.tcard .tdots i.on{background:var(--accent);width:18px}
+.tcard .tbtns{display:flex;gap:8px;margin-top:14px;align-items:center}
+.tcard .tbtns .skip{margin-right:auto}
+@media (prefers-reduced-motion: reduce){.tour .spot,.tour .tcard{transition:none}}
 </style>
 </head>
 <body>
@@ -148,6 +198,9 @@ a{color:var(--accent-2)}
     <a id="sheetLink" class="iconbtn" href="#" target="_blank" rel="noopener" title="Obre el Google Sheets" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
     </a>
+    <button id="helpBtn" class="iconbtn" title="Tutorial" aria-label="Mostra el tutorial">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    </button>
     <button id="cfgBtn" class="iconbtn" title="Configuració" aria-label="Configuració">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -188,6 +241,15 @@ a{color:var(--accent-2)}
         <button class="btn ghost" id="cancelBtn">Descarta</button>
       </div>
     </div>
+
+    <details class="guide" id="guide">
+      <summary>
+        <span class="gi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <span>Guió per parlar<br><span class="gsub" id="gsub"></span></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="gbody" id="gbody"></div>
+    </details>
   </section>
 
   <section class="card" aria-label="Gravacions">
@@ -223,6 +285,21 @@ a{color:var(--accent-2)}
     </div>
   </form>
 </dialog>
+
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tTitle">
+  <div class="spot" id="tSpot"></div>
+  <div class="tcard" id="tCard">
+    <div class="tstep" id="tStep"></div>
+    <h3 id="tTitle"></h3>
+    <p id="tText"></p>
+    <div class="tdots" id="tDots"></div>
+    <div class="tbtns">
+      <button class="btn ghost skip" id="tSkip">Salta</button>
+      <button class="btn" id="tPrev">Enrere</button>
+      <button class="btn primary" id="tNext">Següent</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -294,6 +371,7 @@ function setMode(m){
   $('#sessio').placeholder = MODES[m].ph;
   $('#sessio').value = LS.get('sessio.'+m, '');
   renderSessioList();
+  resetGuide(true);
 }
 document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => { if(!rec) setMode(b.dataset.mode); }));
 $('#grup').value = LS.get('grup', '');
@@ -304,6 +382,91 @@ function renderSessioList(){
   $('#sessioList').innerHTML = recent.map(s => '<option value="'+esc(s)+'">').join('');
 }
 function remember(m, s){ if(!s) return; const r = LS.get('recent.'+m, []).filter(x => x!==s); r.unshift(s); LS.set('recent.'+m, r.slice(0,12)); }
+
+
+/* ---------- guió ---------- */
+const CAPS = [
+  ['c1','Organització del treball','#b8a9e0',[['c1.1','Terminis'],['c1.2','Format de centre'],['c1.3','Planificació']]],
+  ['c2','Iniciativa','#f2d98a',[['c2.1','Innovar'],['c2.2','Aportar idees'],['c2.3','Decidir'],['c2.4','Lideratge']]],
+  ['c3','Responsabilitat en el treball','#a9c4f5',[['c3.1','Puntualitat'],['c3.2','Implicació'],['c3.3','Material'],['c3.4','Normativa'],['c3.5','Equipació']]],
+  ['c4','Autonomia','#b5dfb0',[['c4.1','Superar dificultats'],['c4.2','Autonomia'],['c4.3','Autoavaluació'],['c4.4','Saber estar']]],
+  ['c5','Treball en equip','#a8c9c9',[['c5.1','El meu rol'],['c5.2','Motivar'],['c5.3','Rúbrica'],['c5.4','El temps'],['c5.5','Mediar']]],
+  ['c6','Relacions interpersonals','#e89a9a',[['c6.1','Atenció'],['c6.2','Empatia'],['c6.3','Escoltar'],['c6.4','Comunicar'],['c6.5','Valorar amb respecte']]],
+  ['c7','Resolució de problemes','#f5c89a',[['c7.1','Raonar'],['c7.2','Fonts fiables'],['c7.3','Resoldre']]],
+];
+const GUIDE = {
+  observacio: {
+    sub:'Per a cada alumne, en aquest ordre',
+    intro:'Segueix l\'ordre i toca cada pas quan l\'hagis dit. En acabar un alumne, prem «Següent alumne».',
+    steps:[
+      ['Qui','«Marc…» o «El grup 2…»'],
+      ['Rol','«dirigeix» o «participa»'],
+      ['Capacitat clau','pel nom o el codi: «lideratge», «c6.4»'],
+      ['Valoració','«fortalesa», «a millorar» o «incidència»'],
+      ['Fet concret','què ha fet o dit, amb un exemple'],
+      ['Nivell','«nivell 1, 2, 3 o 4»', true],
+      ['Feedback','«proposta: …» què li diries per millorar', true],
+    ],
+    next:true,
+    ex:'<b>«Marc, grup 2, dirigeix. Lideratge, fortalesa:</b> organitza molt bé els equips. <b>Nivell 3.</b> <b>Comunicar, a millorar:</b> l\'explicació és massa llarga. <b>Proposta:</b> explicar-ho en 30 segons. <b>Següent: Laia…»</b>',
+  },
+  memoria: {
+    sub:'En acabar la sessió',
+    intro:'Ves punt per punt. Si no tens res a dir d\'un punt, digues «res» i passa al següent.',
+    steps:[
+      ['Com ha anat','objectiu de la sessió i valoració general'],
+      ['Què ha funcionat','«ha funcionat…»'],
+      ['Què cal millorar','«milloraria…»'],
+      ['Incidències','lesions, material, conflictes, absències'],
+      ['Pla B','«he fet servir el Pla B perquè…» o «no»'],
+      ['Alumnes a destacar','nom + capacitat + què ha fet (també surt a Observacions)', true],
+      ['Propers passos','què faràs a la propera sessió'],
+    ],
+    ex:'<b>«Sessió de jocs amb l\'EAS1A. Ha funcionat</b> la rotació de grups. <b>Milloraria</b> el temps d\'explicació. <b>Incidències:</b> falta una pilota. <b>Pla B: no. A destacar:</b> la Laia, implicació… <b>Propers passos:</b> preparar la rúbrica.»',
+  },
+  reunio: {
+    sub:'Per a l\'acta o el resum final',
+    intro:'Si graves la reunió sencera, en acabar dicta aquest resum: així els acords surten molt més nets.',
+    steps:[
+      ['Tipus i motiu','«reunió d\'equip docent sobre…», «tutoria amb…»'],
+      ['Assistents','qui hi era'],
+      ['Temes','«primer tema…», «segon tema…»'],
+      ['Acords','«acord: …»'],
+      ['Responsable','«se n\'encarrega…» (per a cada acord)'],
+      ['Termini','«per al divendres…» (per a cada acord)'],
+      ['Seguiment','propera reunió o què cal revisar', true],
+    ],
+    ex:'<b>«Reunió d\'equip docent sobre la sortida. Assistents:</b> Marta i jo. <b>Tema:</b> autoritzacions. <b>Acord:</b> enviar-les a les famílies; <b>se n\'encarrega</b> la Marta, <b>termini</b> dijous. <b>Seguiment:</b> dilluns.»',
+  },
+};
+let gDone = new Set(), gCount = 1;
+function renderGuide(){
+  const g = GUIDE[mode];
+  $('#gsub').textContent = g.sub;
+  $('#gbody').innerHTML =
+    '<p class="gintro">'+g.intro+'</p>'+
+    '<ol class="gsteps">'+g.steps.map((st,i) =>
+      '<li class="gstep'+(gDone.has(i)?' done':'')+'" data-i="'+i+'" role="checkbox" tabindex="0" aria-checked="'+gDone.has(i)+'">'+
+      '<span class="n">'+(gDone.has(i)?'✓':i+1)+'</span><span><b>'+st[0]+(st[2]?'<span class="opt">opcional</span>':'')+'</b>'+
+      '<span class="say">'+st[1].replace(/«([^»]+)»/g,'<q>$1</q>')+'</span></span></li>').join('')+'</ol>'+
+    '<div class="gfoot">'+
+      (g.next ? '<span class="cnt">Alumne núm. <b>'+gCount+'</b></span><button class="btn primary" id="gNext">Següent alumne →</button>' : '<span class="cnt">'+gDone.size+' de '+g.steps.length+' punts</span>')+
+      '<button class="btn ghost" id="gReset">Reinicia</button></div>'+
+    '<div class="gex">Exemple: '+g.ex+'</div>'+
+    (mode!=='reunio' ? '<details class="caps"><summary>Capacitats clau (codis)</summary><div class="capgrid">'+
+      CAPS.map(c => '<div class="capg"><h4><i style="background:'+c[2]+'"></i>'+c[0]+' · '+c[1]+'</h4><div class="cl">'+
+        c[3].map(x => '<span><code>'+x[0]+'</code>'+x[1]+'</span>').join('')+'</div></div>').join('')+'</div></details>' : '');
+}
+function resetGuide(all){ gDone = new Set(); if (all) gCount = 1; renderGuide(); }
+$('#gbody').addEventListener('click', e => {
+  const st = e.target.closest('.gstep');
+  if (st){ const i = +st.dataset.i; gDone.has(i) ? gDone.delete(i) : gDone.add(i); if (navigator.vibrate) navigator.vibrate(15); renderGuide(); return; }
+  if (e.target.closest('#gNext')){ gCount++; resetGuide(false); toast('Alumne núm. '+gCount, 1200); return; }
+  if (e.target.closest('#gReset')){ resetGuide(true); }
+});
+$('#gbody').addEventListener('keydown', e => { if ((e.key===' '||e.key==='Enter') && e.target.classList.contains('gstep')){ e.preventDefault(); e.target.click(); } });
+$('#guide').open = LS.get('guideOpen', true);
+$('#guide').addEventListener('toggle', () => { if (!rec) LS.set('guideOpen', $('#guide').open); });
 
 /* ---------- gravació ---------- */
 let rec = null; // {mr, stream, chunks, start, elapsed, paused, ctx, raf, wake}
@@ -334,6 +497,7 @@ async function startRec(){
   }catch(e){}
   try{ if (navigator.wakeLock) rec.wake = await navigator.wakeLock.request('screen'); }catch(e){}
   rec.tick = setInterval(updTimer, 250);
+  document.body.classList.add('recording'); resetGuide(true); $('#guide').open = true;
   $('#recBtn').classList.add('on'); $('#recBtn').setAttribute('aria-label','Atura i desa');
   $('#recIcon').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
   $('#recState').textContent = 'Gravant · ' + MODES[mode].label + '. Toca per aturar i desar.';
@@ -349,6 +513,7 @@ function cleanupRec(){
   try{ rec.ac && rec.ac.close(); }catch(e){}
   try{ rec.wake && rec.wake.release(); }catch(e){}
   rec = null;
+  document.body.classList.remove('recording'); $('#guide').open = LS.get('guideOpen', true);
   $('#recBtn').classList.remove('on'); $('#recBtn').setAttribute('aria-label','Comença a gravar');
   $('#recIcon').innerHTML = '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>';
   $('#recActions').hidden = true; $('#meter').style.width = '0'; $('#timer').textContent = '00:00';
@@ -522,13 +687,77 @@ $('#cfgTest').addEventListener('click', async () => {
   }catch(e){ m.className='msg bad'; m.textContent='No connecta: '+(e.message||e); }
 });
 
+
+/* ---------- tutorial ---------- */
+const TOUR = [
+  { t:'Benvingut/da a la Gravadora EAS', x:'Parles, i les teves observacions, memòries i reunions apareixen <b>ordenades al Google Sheets</b>. Et faig un recorregut ràpid (1 minut).' },
+  { el:'.modes', t:'1 · Tria què vols gravar', x:'<b>Observació</b>: comentaris d\'alumnes durant la sessió. <b>Memòria</b>: valoració en acabar. <b>Reunió</b>: equip docent, tutories, famílies.' },
+  { el:'.fields', t:'2 · Posa el context', x:'Escriu la <b>sessió</b> i el <b>grup</b> (p. ex. EAS1A). Es recorden per a la propera vegada, i el grup ajuda la IA a reconèixer els noms dels alumnes.' },
+  { el:'#guide', t:'3 · Segueix el guió', x:'Aquí tens <b>què dir i en quin ordre</b> perquè no se t\'escapi res. Toca cada pas quan l\'hagis dit. A Observació, prem <b>«Següent alumne»</b> per tornar a començar.', open:true },
+  { el:'.rec', t:'4 · Grava', x:'Toca el botó vermell per començar i torna a tocar-lo per acabar. Pots fer <b>pausa</b> o <b>descartar</b>. La pantalla no s\'apaga mentre graves.' },
+  { el:'#list', t:'5 · Les teves gravacions', x:'Es desen al mòbil <b>encara que no hi hagi cobertura</b>. Passen de <b>Pendent</b> a <b>A Sheets ✓</b> soles quan hi ha connexió. Si alguna falla, prem <b>Processa</b>.', alt:'#sendAll' },
+  { el:'.top .right', t:'6 · El resultat', x:'Cada gravació mostra <b>📍 la pestanya i la fila</b> on s\'ha escrit. El botó de la <b>taula</b> obre el Google Sheets i <b>⚙️</b> és la configuració.' },
+  { el:'#helpBtn', t:'Ja ho tens!', x:'Pots tornar a veure aquest tutorial quan vulguis amb el botó <b>?</b>. Consell: omple la pestanya <b>Alumnes</b> del Sheets perquè els noms surtin perfectes.' },
+];
+let tIdx = 0;
+function tourShow(i){
+  tIdx = i; const st = TOUR[i];
+  if (st.open) $('#guide').open = true;
+  let el = st.el ? document.querySelector(st.el) : null;
+  if (el && (!el.offsetParent || el.getBoundingClientRect().height < 4)) el = st.alt ? document.querySelector(st.alt) : null;
+  $('#tStep').textContent = i ? ('Pas '+i+' de '+(TOUR.length-1)) : 'Tutorial';
+  $('#tTitle').textContent = st.t; $('#tText').innerHTML = st.x;
+  $('#tDots').innerHTML = TOUR.map((_,k) => '<i class="'+(k===i?'on':'')+'"></i>').join('');
+  $('#tPrev').hidden = i===0;
+  $('#tNext').textContent = i===TOUR.length-1 ? 'Comença' : i===0 ? 'Som-hi' : 'Següent';
+  $('#tSkip').hidden = i===TOUR.length-1;
+  const place = () => {
+    const spot = $('#tSpot'), card = $('#tCard'), vh = window.innerHeight;
+    if (!el){ spot.classList.add('none'); card.style.top = Math.max(16, (vh - card.offsetHeight)/2)+'px'; return; }
+    spot.classList.remove('none');
+    const r = el.getBoundingClientRect(), pad = 6, ch = card.offsetHeight;
+    const top = Math.max(4, r.top-pad);
+    let h = Math.min(r.height+pad*2, vh-8-top);
+    if (top+h+12+ch > vh && top-12-ch < 12) h = Math.max(80, vh-top-ch-24); // element molt alt: en mostra només la part de dalt
+    Object.assign(spot.style, { left:(r.left-pad)+'px', top:top+'px', width:(r.width+pad*2)+'px', height:h+'px' });
+    card.style.top = (top+h+12+ch < vh ? top+h+12 : Math.max(12, top-12-ch)) + 'px';
+    if (top+h+12+ch >= vh && top-12-ch < 12) card.style.top = (vh-ch-12)+'px';
+  };
+  if (el){
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 200){ if (r.height > window.innerHeight*0.5) window.scrollBy({ top: r.top - 70, behavior:'instant' }); else el.scrollIntoView({ block:'center', behavior:'instant' }); }
+  }
+  requestAnimationFrame(() => requestAnimationFrame(place));
+  tourShow.place = place;
+}
+function startTour(){
+  if (rec){ toast('Atura la gravació per veure el tutorial'); return; }
+  if ($('#cfg').open) $('#cfg').close();
+  $('#tour').hidden = false; document.body.style.overflow = 'hidden'; tourShow(0); $('#tNext').focus();
+}
+function endTour(){
+  $('#tour').hidden = true; document.body.style.overflow = '';
+  LS.set('tourDone', true); window.scrollTo({ top:0 });
+  if (!cfg.url) setTimeout(openCfg, 250);
+}
+$('#helpBtn').addEventListener('click', startTour);
+$('#tNext').addEventListener('click', () => tIdx < TOUR.length-1 ? tourShow(tIdx+1) : endTour());
+$('#tPrev').addEventListener('click', () => tIdx > 0 && tourShow(tIdx-1));
+$('#tSkip').addEventListener('click', endTour);
+window.addEventListener('resize', () => { if (!$('#tour').hidden && tourShow.place) tourShow.place(); });
+document.addEventListener('keydown', e => {
+  if ($('#tour').hidden) return;
+  if (e.key==='Escape') endTour(); else if (e.key==='ArrowRight') $('#tNext').click(); else if (e.key==='ArrowLeft') $('#tPrev').click();
+});
+
 /* ---------- inici ---------- */
 // Recupera elements que s'havien quedat "enviant" si es va tancar l'app
 (async () => {
   for (const i of await store.all()) if (i.status==='enviant'){ i.status='pendent'; await store.put(i); }
   setMode(MODES[mode] ? mode : 'observacio');
   await render(); updNet();
-  if (!cfg.url) setTimeout(openCfg, 400);
+  if (!LS.get('tourDone', false)) setTimeout(startTour, 350);
+  else if (!cfg.url) setTimeout(openCfg, 400);
   try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

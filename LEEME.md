@@ -49,9 +49,12 @@ En la pestaña **Alumnes** pon nombre y apellidos, grupo (p. ej. `EAS1A`) y, si 
 ---
 
 ## Uso en pista
+La primera vez se abre un **tutorial** de 1 minuto (se puede saltar y volver a ver con el botón **?**).
+
 1. Elige modo, escribe la sesión y el grupo (se recuerdan).
-2. Botón rojo → hablas → botón otra vez para parar. La pantalla no se apaga mientras grabas.
-3. Si hay conexión, se procesa sola (~10-30 s). Si no, queda **Pendent** y se envía después.
+2. Abre el **Guió per parlar**: te dice qué decir y en qué orden en cada modo. Toca cada paso cuando lo hayas dicho; en Observació, «Següent alumne» lo reinicia para el siguiente. Incluye la chuleta de capacidades clave (c1.1–c7.3).
+3. Botón rojo → hablas → botón otra vez para parar. La pantalla no se apaga mientras grabas.
+4. Si hay conexión, se procesa sola (~10-30 s). Si no, queda **Pendent** y se envía después.
 
 **Consejos para dictar**: di el nombre del alumno al principio de cada comentario; si quieres un nivel, dilo explícitamente («nivel 3»); puedes mezclar catalán y castellano.
 
